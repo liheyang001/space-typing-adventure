@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import MainMenuScene from './scenes/MainMenuScene.js';
+import LetterScene from './scenes/LetterScene.js';
 import WordScene from './scenes/WordScene.js';
 
 const config = {
@@ -7,7 +9,7 @@ const config = {
   height: 600,
   parent: 'game-container',
   backgroundColor: '#0b1130',
-  scene: [WordScene],
+  scene: [MainMenuScene, LetterScene, WordScene],
 };
 
 new Phaser.Game(config);
