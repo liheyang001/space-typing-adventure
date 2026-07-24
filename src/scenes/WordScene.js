@@ -13,6 +13,7 @@ export default class WordScene extends Phaser.Scene {
   create() {
     this.round = createWordRound();
     this.overlay = null;
+    this.locked = false;
     this.letterTexts = [];
 
     this.add
@@ -68,31 +69,43 @@ export default class WordScene extends Phaser.Scene {
     });
   }
 
+  showCompletedWord(word) {
+    word.split('').forEach((letter, index) => {
+      if (this.letterTexts[index]) this.letterTexts[index].setText(letter);
+    });
+  }
+
   handleKeyDown(event) {
-    if (this.overlay) return;
+    if (this.overlay || this.locked) return;
     if (!/^[a-zA-Z]$/.test(event.key)) return;
 
+    const completedWord = this.round.word;
     const result = this.round.submitKey(event.key);
 
     if (result.correct) {
       playCorrect();
-      this.refreshLetterDisplay();
       this.tweens.add({ targets: this.rocket, y: this.rocket.y - 10, yoyo: true, duration: 150 });
       this.spawnStarBurst();
 
       if (result.wordComplete) {
+        this.showCompletedWord(completedWord);
         this.progressText.setText(`${this.round.wordsSolved} / 8`);
-      }
+        this.locked = true;
 
-      if (result.roundComplete) {
-        playFanfare();
-        addStars(1);
-        this.showLevelComplete();
-      } else if (result.wordComplete) {
-        this.emojiText.setText(this.round.emoji);
-        this.renderWord();
-        this.keyboard.highlight(this.round.targetLetter);
+        if (result.roundComplete) {
+          playFanfare();
+          addStars(1);
+          this.time.delayedCall(700, () => this.showLevelComplete());
+        } else {
+          this.time.delayedCall(700, () => {
+            this.locked = false;
+            this.emojiText.setText(this.round.emoji);
+            this.renderWord();
+            this.keyboard.highlight(this.round.targetLetter);
+          });
+        }
       } else {
+        this.refreshLetterDisplay();
         this.keyboard.highlight(this.round.targetLetter);
       }
     } else {
