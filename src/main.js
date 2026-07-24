@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import LetterScene from './scenes/LetterScene.js';
+import WordScene from './scenes/WordScene.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -7,7 +7,7 @@ const config = {
   height: 600,
   parent: 'game-container',
   backgroundColor: '#0b1130',
-  scene: [LetterScene],
+  scene: [WordScene],
 };
 
 new Phaser.Game(config);
