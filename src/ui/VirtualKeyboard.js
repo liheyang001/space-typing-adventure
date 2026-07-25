@@ -3,7 +3,10 @@ import { KEYBOARD_ROWS } from './keyboardLayout.js';
 
 const KEY_SIZE = 40;
 const KEY_GAP = 6;
-const ROW_INDENT = [0, KEY_SIZE * 0.5, KEY_SIZE * 1.5];
+const PITCH = KEY_SIZE + KEY_GAP;
+// Real QWERTY keyboards stagger each row a quarter/half key further right
+// than the one above (Tab/CapsLock/Shift widths), not a full key or more.
+const ROW_OFFSET = [0, PITCH * 0.25, PITCH * 0.75];
 
 export default class VirtualKeyboard extends Phaser.GameObjects.Container {
   constructor(scene, x, y) {
@@ -12,13 +15,15 @@ export default class VirtualKeyboard extends Phaser.GameObjects.Container {
 
     this.keyRects = {};
 
+    const firstRowWidth = KEYBOARD_ROWS[0].length * PITCH - KEY_GAP;
+    const baseX = -firstRowWidth / 2 + KEY_SIZE / 2;
+
     KEYBOARD_ROWS.forEach((row, rowIndex) => {
-      const rowWidth = row.length * (KEY_SIZE + KEY_GAP) - KEY_GAP;
-      const startX = ROW_INDENT[rowIndex] - rowWidth / 2 + KEY_SIZE / 2;
-      const rowY = rowIndex * (KEY_SIZE + KEY_GAP);
+      const startX = baseX + ROW_OFFSET[rowIndex];
+      const rowY = rowIndex * PITCH;
 
       row.forEach((letter, colIndex) => {
-        const keyX = startX + colIndex * (KEY_SIZE + KEY_GAP);
+        const keyX = startX + colIndex * PITCH;
         const rect = scene.add
           .rectangle(keyX, rowY, KEY_SIZE, KEY_SIZE, 0x2b3a67)
           .setStrokeStyle(2, 0x6c7fb8);
